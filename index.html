@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Estudo - Flash Vip vs Mercado</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .main-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .main-wrapper { grid-template-columns: 1fr; }
+        }
+
+        .container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #2563EB;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        
+        h2 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            color: #555;
+        }
+
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: 600; color: #555; font-size: 0.9rem; }
+        
+        select, input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background-color: #2563EB;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+        button:hover { background-color: #1E40AF; }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #eef2ff;
+            border: 1px solid #c7d2fe;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .total-row {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #2563EB;
+            border-top: 2px solid #c7d2fe;
+            padding-top: 10px;
+            margin-top: 10px;
+            text-align: right;
+        }
+
+        /* Estilos do Comparativo */
+        .market-box {
+            background-color: #fdf2f2;
+            border: 1px solid #fca5a5;
+            color: #991b1b;
+        }
+        .market-total { color: #991b1b; border-color: #fca5a5; }
+
+        .comparison-badge {
+            display: block;
+            text-align: center;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+        .cheaper { background-color: #d1fae5; color: #065f46; border: 1px solid #34d399; }
+        .expensive { background-color: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
+
+        .driver-payout-section {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed #ccc;
+        }
+        /* Cor específica para o tracejado do mercado (vermelho claro) */
+        .market-box .driver-payout-section { border-top-color: #fca5a5; }
+        /* Cor específica para o tracejado da Flash Vip (azul claro) */
+        #res-flash .driver-payout-section { border-top-color: #c7d2fe; }
+
+        .payout-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #166534; /* Verde Escuro */
+            display: block;
+            text-align: right;
+        }
+
+        .rules-info { font-size: 0.75rem; color: #777; margin-top: 10px; line-height: 1.4; }
+    </style>
+</head>
+<body>
+
+<div class="main-wrapper">
+    <!-- COLUNA 1: DADOS E FLASH VIP -->
+    <div class="container">
+        <h1>Flash Vip <small>(Sua Tabela)</small></h1>
+
+        <div class="form-group">
+            <label>Tipo de Veículo</label>
+            <select id="veiculo" onchange="toggleInputs()">
+                <option value="moto">Motocicleta</option>
+                <option value="carro" selected>Carro / Sedan</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Distância Total (KM)</label>
+            <input type="number" id="km" placeholder="Ex: 120" min="1" value="120">
+        </div>
+
+        <div id="carro-inputs">
+            <div class="form-group">
+                <label>Passageiros</label>
+                <input type="number" id="passageiros" value="4" min="1" max="15">
+            </div>
+            <div class="form-group">
+                <label>Bagagens</label>
+                <select id="bagagem">
+                    <option value="0">Nenhuma / Mala de Mão</option>
+                    <option value="1">Bagagem Extra</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- CONFIG DE REPASSE FLASH VIP -->
+        <div style="background: #f0f9ff; padding: 15px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #bae6fd;">
+            <label style="font-size:0.8rem; color:#2563EB;">Taxa Flash Vip (% Retida)</label>
+            <input type="number" id="fv-taxa" value="20" step="1" placeholder="Ex: 20">
+            <small style="font-size:0.7rem; color:#666;">Defina quanto a plataforma fica.</small>
+        </div>
+
+        <button onclick="calcularTudo()">Calcular Cenários</button>
+
+        <!-- RESULTADO FLASH VIP -->
+        <div id="res-flash" class="result-box">
+            <h3>Flash Vip (Estimado)</h3>
+            <div class="result-row"><span>Faixa:</span> <strong id="fv-faixa">-</strong></div>
+            <div class="result-row"><span>KM:</span> <span id="fv-km">R$ 0,00</span></div>
+            <div class="result-row"><span>Adic. Pax:</span> <span id="fv-pax">R$ 0,00</span></div>
+            <div class="total-row">
+                <span id="fv-total">R$ 0,00</span>
+            </div>
+            <small style="display:block; text-align:right; margin-top:5px; color:#666;">(Valor pago pelo passageiro)</small>
+
+            <!-- SEÇÃO DE REPASSE FLASH VIP -->
+            <div class="driver-payout-section">
+                <div class="result-row">
+                    <span>Taxa FV (<span id="lbl-taxa-fv">20</span>%):</span>
+                    <span id="fv-taxa-valor" style="color:#2563EB;">- R$ 0,00</span>
+                </div>
+                <div class="result-row">
+                    <span style="font-weight:bold; color:#166534;">Motorista Recebe (Líquido):</span>
+                </div>
+                <span id="fv-liquido" class="payout-value">R$ 0,00</span>
+            </div>
+        </div>
+        
+        <div class="rules-info">
+            <strong>Regra Flash Vip:</strong><br>
+            • Até 40km: R$ 1,70<br>
+            • 41-100km: R$ 2,00<br>
+            • 101-150km: R$ 4,00 + R$ 25/pax<br>
+            • 151-250km: R$ 4,00 + R$ 50/pax<br>
+            • >250km (5+ pax): R$ 5,00 + R$ 50/pax
+        </div>
+    </div>
+
+    <!-- COLUNA 2: COMPARATIVO UBER/99 -->
+    <div class="container" style="background-color: #fafafa;">
+        <h1>Mercado <small>(Uber/99/InDrive)</small></h1>
+        
+        <div class="form-group">
+            <label>Tempo Estimado (Minutos)</label>
+            <input type="number" id="tempo-min" placeholder="Ex: 120 (2 horas)" value="90">
+            <small style="color:#666;">Essencial para o cálculo de app.</small>
+        </div>
+
+        <div style="background: #eee; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+            <label style="margin-bottom:10px;">Parâmetros de Mercado (Editável):</label>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div>
+                    <label style="font-size:0.8rem;">Preço Base (R$)</label>
+                    <input type="number" id="mkt-base" value="5.50" step="0.10">
+                </div>
+                <div>
+                    <label style="font-size:0.8rem;">Preço por KM (R$)</label>
+                    <input type="number" id="mkt-km" value="1.60" step="0.10">
+                </div>
+                <div>
+                    <label style="font-size:0.8rem;">Preço por Min (R$)</label>
+                    <input type="number" id="mkt-min" value="0.26" step="0.01">
+                </div>
+                <div>
+                    <label style="font-size:0.8rem;">Dinâmico (x)</label>
+                    <input type="number" id="mkt-dinamico" value="1.0" step="0.1" placeholder="1.0 = Normal">
+                </div>
+            </div>
+            
+            <!-- CAMPO: TAXA DA PLATAFORMA -->
+            <div style="margin-top: 10px; border-top: 1px solid #ccc; padding-top: 10px;">
+                <label style="font-size:0.8rem; color:#d9534f;">Taxa da Plataforma (% Retida)</label>
+                <input type="number" id="mkt-taxa" value="30" step="1" placeholder="Ex: 30">
+                <small style="font-size:0.7rem; color:#666;">Média de mercado: 25% a 40%</small>
+            </div>
+        </div>
+
+        <!-- RESULTADO MERCADO -->
+        <div id="res-market" class="result-box market-box">
+            <h3 style="color:#991b1b;">Concorrente (Estimado)</h3>
+            <div class="result-row"><span>Tarifa Base:</span> <span id="mk-base-res">R$ 0,00</span></div>
+            <div class="result-row"><span>Distância:</span> <span id="mk-km-res">R$ 0,00</span></div>
+            <div class="result-row"><span>Tempo:</span> <span id="mk-min-res">R$ 0,00</span></div>
+            <div class="result-row"><span>Dinâmico:</span> <span id="mk-din-res">1.0x</span></div>
+            
+            <div class="total-row market-total">
+                <span id="mk-total">R$ 0,00</span>
+            </div>
+            <small style="display:block; text-align:right; margin-top:5px; color:#991b1b;">(Valor pago pelo passageiro)</small>
+
+            <!-- SEÇÃO DE REPASSE AO MOTORISTA -->
+            <div class="driver-payout-section">
+                <div class="result-row">
+                    <span>Taxa Plataforma (<span id="lbl-taxa">30</span>%):</span>
+                    <span id="mk-taxa-valor" style="color:#d9534f;">- R$ 0,00</span>
+                </div>
+                <div class="result-row">
+                    <span style="font-weight:bold; color:#166534;">Motorista Recebe (Líquido):</span>
+                </div>
+                <span id="mk-liquido" class="payout-value">R$ 0,00</span>
+            </div>
+        </div>
+
+        <!-- VEREDITO -->
+        <div id="veredicto" class="comparison-badge" style="display:none;"></div>
+
+    </div>
+</div>
+
+<script>
+    function toggleInputs() {
+        const veiculo = document.getElementById('veiculo').value;
+        const carroInputs = document.getElementById('carro-inputs');
+        carroInputs.style.display = (veiculo === 'moto') ? 'none' : 'block';
+    }
+
+    function calcularTudo() {
+        const km = parseFloat(document.getElementById('km').value) || 0;
+        
+        // --- 1. CÁLCULO FLASH VIP ---
+        const veiculo = document.getElementById('veiculo').value;
+        const taxaFV = parseFloat(document.getElementById('fv-taxa').value) || 20;
+
+        let fvPrecoKm = 0;
+        let fvAddPax = 0;
+        let faixa = "";
+
+        if (veiculo === 'moto') {
+            fvPrecoKm = 1.70;
+            faixa = "Moto (Fixo)";
+        } else {
+            const pax = parseInt(document.getElementById('passageiros').value) || 1;
+            
+            if (km > 250 && pax >= 5) {
+                fvPrecoKm = 5.00;
+                fvAddPax = 50.00 * pax;
+                faixa = "Super Corrida (>250km)";
+            } else if (km > 150) { 
+                fvPrecoKm = 4.00;
+                fvAddPax = 50.00 * 4; 
+                faixa = "Longa Dist. 2 (>150km)";
+            } else if (km > 100) {
+                fvPrecoKm = 4.00;
+                fvAddPax = 25.00 * 4; 
+                faixa = "Longa Dist. 1 (>100km)";
+            } else if (km > 40) {
+                fvPrecoKm = 2.00;
+                faixa = "Média Dist. (>40km)";
+            } else {
+                fvPrecoKm = 1.70;
+                faixa = "Curta Dist. (Até 40km)";
+            }
+        }
+
+        const fvTotalKm = km * fvPrecoKm;
+        const fvTotal = fvTotalKm + fvAddPax;
+
+        // Cálculo Líquido Flash Vip
+        let valorRetidoFV = fvTotal * (taxaFV / 100);
+        let valorLiquidoFV = fvTotal - valorRetidoFV;
+
+        // Exibir Flash Vip
+        document.getElementById('fv-faixa').innerText = faixa;
+        document.getElementById('fv-km').innerText = `R$ ${fvTotalKm.toFixed(2)}`;
+        document.getElementById('fv-pax').innerText = `R$ ${fvAddPax.toFixed(2)}`;
+        document.getElementById('fv-total').innerText = `R$ ${fvTotal.toFixed(2)}`;
+        
+        // Exibir Repasse FV
+        document.getElementById('lbl-taxa-fv').innerText = taxaFV;
+        document.getElementById('fv-taxa-valor').innerText = `- R$ ${valorRetidoFV.toFixed(2)}`;
+        document.getElementById('fv-liquido').innerText = `R$ ${valorLiquidoFV.toFixed(2)}`;
+
+        document.getElementById('res-flash').style.display = 'block';
+
+
+        // --- 2. CÁLCULO MERCADO (Uber/99) ---
+        const minutos = parseFloat(document.getElementById('tempo-min').value) || 0;
+        const base = parseFloat(document.getElementById('mkt-base').value);
+        const valorKm = parseFloat(document.getElementById('mkt-km').value);
+        const valorMin = parseFloat(document.getElementById('mkt-min').value);
+        const dinamico = parseFloat(document.getElementById('mkt-dinamico').value);
+        const taxaPlataforma = parseFloat(document.getElementById('mkt-taxa').value) || 30;
+
+        // Cálculo Bruto
+        let mkTotal = (base + (km * valorKm) + (minutos * valorMin)) * dinamico;
+        
+        // Cálculo Líquido (Repasse)
+        let valorRetido = mkTotal * (taxaPlataforma / 100);
+        let valorLiquido = mkTotal - valorRetido;
+        
+        // Exibir Mercado
+        document.getElementById('mk-base-res').innerText = `R$ ${base.toFixed(2)}`;
+        document.getElementById('mk-km-res').innerText = `R$ ${(km * valorKm).toFixed(2)}`;
+        document.getElementById('mk-min-res').innerText = `R$ ${(minutos * valorMin).toFixed(2)}`;
+        document.getElementById('mk-din-res').innerText = `${dinamico}x`;
+        document.getElementById('mk-total').innerText = `R$ ${mkTotal.toFixed(2)}`;
+        
+        // Exibir Repasse
+        document.getElementById('lbl-taxa').innerText = taxaPlataforma;
+        document.getElementById('mk-taxa-valor').innerText = `- R$ ${valorRetido.toFixed(2)}`;
+        document.getElementById('mk-liquido').innerText = `R$ ${valorLiquido.toFixed(2)}`;
+
+        document.getElementById('res-market').style.display = 'block';
+
+        // --- 3. COMPARATIVO (Passageiro paga) ---
+        const diff = fvTotal - mkTotal;
+        const diffDriver = valorLiquidoFV - valorLiquido; // Diferença no bolso do motorista
+
+        const veredicto = document.getElementById('veredicto');
+        
+        let msgPassageiro = "";
+        let msgMotorista = "";
+
+        // Analise Passageiro
+        if (diff > 0) {
+            veredicto.className = "comparison-badge expensive";
+            msgPassageiro = `Passageiro paga R$ ${diff.toFixed(2)} a mais na Flash Vip.`;
+        } else {
+            veredicto.className = "comparison-badge cheaper";
+            msgPassageiro = `Passageiro economiza R$ ${Math.abs(diff).toFixed(2)} na Flash Vip!`;
+        }
+
+        // Analise Motorista
+        if (diffDriver > 0) {
+            msgMotorista = `<br><span style="color:#166534">Motorista ganha R$ ${diffDriver.toFixed(2)} a mais!</span>`;
+        } else {
+            msgMotorista = `<br><span style="color:#991b1b">Motorista ganha R$ ${Math.abs(diffDriver).toFixed(2)} a menos.</span>`;
+        }
+
+        veredicto.innerHTML = msgPassageiro + msgMotorista;
+        veredicto.style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
